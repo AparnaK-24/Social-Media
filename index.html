@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anvibe ♡</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #080808;
+  --panel: #111111;
+  --border: #262626;
+  --pink: #ff4d91;
+  --purple: #a855f7;
+  --muted: #999;
+}
+
+body {
+  background: var(--bg);
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* TOP NAVIGATION */
+
+.topbar {
+  height: 65px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(8,8,8,.96);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  z-index: 20;
+}
+
+.logo {
+  font-family: Georgia, serif;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: -1px;
+}
+
+.logo span {
+  color: var(--pink);
+}
+
+.search {
+  background: #202020;
+  border: 1px solid #333;
+  padding: 11px 18px;
+  border-radius: 25px;
+  width: 240px;
+  color: white;
+  outline: none;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.upload-btn {
+  background: linear-gradient(120deg, #f34e9b, #9b59e9);
+  color: white;
+  padding: 11px 19px;
+  border: none;
+  border-radius: 9px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.profile-icon {
+  background: linear-gradient(135deg, #f9a8d4, #9333ea);
+  height: 35px;
+  width: 35px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+/* PAGE LAYOUT */
+
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  height: 100vh;
+  padding-top: 65px;
+}
+
+/* LEFT SIDEBAR */
+
+.sidebar {
+  border-right: 1px solid var(--border);
+  padding: 28px 15px;
+}
+
+.nav-item {
+  padding: 15px;
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  color: #ddd;
+  font-size: 15px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #202020;
+  color: white;
+}
+
+.nav-icon {
+  font-size: 22px;
+}
+
+.sidebar-label {
+  color: #777;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin: 35px 15px 12px;
+}
+
+/* MAIN VIDEO FEED */
+
+.main {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  background: #090909;
+}
+
+.feed {
+  width: 100%;
+  max-width: 570px;
+  height: 100%;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+}
+
+.feed::-webkit-scrollbar {
+  display: none;
+}
+
+.post {
+  height: calc(100vh - 65px);
+  min-height: 500px;
+  padding: 15px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  scroll-snap-align: start;
+  position: relative;
+}
+
+.video-card {
+  height: 100%;
+  width: 100%;
+  max-height: 780px;
+  position: relative;
+  border-radius: 15px;
+  overflow: hidden;
+  background: #1b1b1b;
+}
+
+.video-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #151515;
+}
+
+.video-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(0,0,0,.85),
+    transparent 38%,
+    transparent 75%,
+    rgba(0,0,0,.2)
+  );
+}
+
+.creator {
+  position: absolute;
+  bottom: 25px;
+  left: 18px;
+  right: 75px;
+  z-index: 2;
+}
+
+.creator-name {
+  font-size: 15px;
+  font-weight: bold;
+  margin-bottom: 9px;
+}
+
+.creator-name span {
+  color: #ddd;
+  font-weight: normal;
+  margin-left: 5px;
+}
+
+.caption {
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.music {
+  font-size: 12px;
+  color: #ddd;
+}
+
+/* RIGHT VIDEO BUTTONS */
+
+.video-actions {
+  position: absolute;
+  bottom: 25px;
+  right: 13px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 19px;
+}
+
+.action {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.action-icon {
+  font-size: 27px;
+  filter: drop-shadow(0 2px 3px #000);
+  transition: transform .2s;
+}
+
+.action:active .action-icon {
+  transform: scale(1.3);
+}
+
+.action.liked {
+  color: #ff3d75;
+}
+
+.creator-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid white;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f9a8d4, #9333ea);
+  font-weight: bold;
+  margin-bottom: 3px;
+}
+
+/* RIGHT SIDEBAR */
+
+.right-sidebar {
+  border-left: 1px solid var(--border);
+  padding: 30px 20px;
+  overflow-y: auto;
+}
+
+.welcome-card {
+  background: linear-gradient(145deg, #27142b, #171321);
+  border: 1px solid #422344;
+  padding: 20px;
+  border-radius: 15px;
+  margin-bottom: 30px;
+}
+
+.welcome-card h2 {
+  font-family: Georgia, serif;
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.welcome-card p {
+  color: #c5b5c9;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.section-title {
+  font-size: 14px;
+  margin-bottom: 17px;
+}
+
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-bottom: 17px;
+}
+
+.friend-avatar {
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #f9a8d4, #9333ea);
+  font-weight: bold;
+}
+
+.friend-info strong {
+  font-size: 13px;
+}
+
+.friend-info p {
+  color: #888;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+/* EMPTY STATE */
+
+.empty {
+  height: 100%;
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 30px;
+  color: #aaa;
+}
+
+.empty .big-heart {
+  font-size: 55px;
+  margin-bottom: 20px;
+}
+
+.empty h2 {
+  color: white;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.empty p {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.empty button {
+  margin-top: 22px;
+}
+
+/* UPLOAD MODAL */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.8);
+  z-index: 50;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #191919;
+  border: 1px solid #383838;
+  width: 100%;
+  max-width: 420px;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.modal-content h2 {
+  font-family: Georgia, serif;
+  margin-bottom: 8px;
+}
+
+.modal-content p {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 13px;
+  background: #292929;
+  border: 1px solid #414141;
+  border-radius: 9px;
+  color: white;
+  margin-bottom: 13px;
+  font-family: Arial, sans-serif;
+}
+
+.modal-content textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+.modal-content input[type="file"] {
+  font-size: 12px;
+}
+
+.modal-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  padding: 12px;
+  border-radius: 9px;
+  border: none;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.cancel {
+  background: #333;
+  color: white;
+}
+
+.post-button {
+  background: linear-gradient(120deg, #f34e9b, #9b59e9);
+  color: white;
+}
+
+/* MOBILE */
+
+@media(max-width: 900px) {
+  .layout {
+    grid-template-columns: 75px minmax(0,1fr);
+  }
+
+  .sidebar {
+    padding: 20px 8px;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 14px 5px;
+    font-size: 0;
+  }
+
+  .nav-icon {
+    font-size: 23px;
+  }
+
+  .right-sidebar {
+    display: none;
+  }
+}
+
+@media(max-width: 550px) {
+  body {
+    overflow: hidden;
+  }
+
+  .topbar {
+    height: 55px;
+    padding: 0 13px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .search {
+    display: none;
+  }
+
+  .top-actions {
+    gap: 10px;
+  }
+
+  .upload-btn {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+
+  .layout {
+    display: block;
+    padding-top: 55px;
+    height: 100dvh;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .main {
+    height: calc(100dvh - 55px);
+  }
+
+  .feed {
+    max-width: 100%;
+  }
+
+  .post {
+    height: calc(100dvh - 55px);
+    min-height: 400px;
+    padding: 0;
+  }
+
+  .video-card {
+    border-radius: 0;
+    max-height: none;
+  }
+
+  .video-actions {
+    right: 12px;
+    bottom: 28px;
+  }
+
+  .creator {
+    bottom: 28px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div id="authScreen" style="
+  position:fixed;
+  inset:0;
+  z-index:100;
+  background:#080808;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    background:#191919;
+    border:1px solid #383838;
+    border-radius:20px;
+    padding:30px;
+    width:100%;
+    max-width:380px;
+    text-align:center;
+  ">
+    <h1 style="font-family:Georgia;color:#ff4d91;margin-bottom:12px">
+      our little corner ♡
+    </h1>
+    <p style="color:#aaa;margin-bottom:25px">
+      Your memories are waiting.
+    </p>
+
+    <input id="loginEmail" type="email"
+      placeholder="Email address"
+      style="width:100%;padding:13px;margin-bottom:12px;
+      background:#292929;border:1px solid #444;
+      border-radius:8px;color:white">
+
+    <input id="loginPassword" type="password"
+      placeholder="Password"
+      style="width:100%;padding:13px;margin-bottom:15px;
+      background:#292929;border:1px solid #444;
+      border-radius:8px;color:white">
+
+    <button onclick="login()" style="
+      width:100%;padding:13px;border:0;border-radius:9px;
+      background:linear-gradient(120deg,#f34e9b,#9b59e9);
+      color:white;font-weight:bold;cursor:pointer">
+      Log in ♡
+    </button>
+
+    <p id="authMessage" style="
+      color:#ff9dbd;font-size:13px;margin-top:15px">
+    </p>
+  </div>
+</div>
+
+
+<header class="topbar">
+  <div class="logo">Anvibe <span>♡</span></div>
+
+  <input class="search" placeholder="Search your memories...">
+
+  <div class="top-actions">
+    <button class="upload-btn" onclick="openUpload()">
+      ＋ Create
+    </button>
+    <div class="profile-icon">Y</div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="nav-item active">
+      <span class="nav-icon">⌂</span> Home
+    </div>
+
+    <div class="nav-item" onclick="openUpload()">
+      <span class="nav-icon">＋</span> Create post
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="feed" id="feed">
+
+      <div class="empty" id="empty">
+        <div class="big-heart">♡</div>
+        <h2>Your little corner of the internet.</h2>
+        <p>
+          Just us, our memories, and videos<br>
+          nobody else needs to understand.
+        </p>
+        <button class="upload-btn" onclick="openUpload()">
+          + Add your first video
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <aside class="right-sidebar">
+
+    <div class="welcome-card">
+      <h2>HBD ANVI!! ♡</h2>
+      <p>
+        I'm so glad I met you, ur one of my closest friends. I enjoy talking to you sooooo much, even if its abt something stupid which half the time it is. ur insanely kind understanding and amicable. I know ur destined for great things or becoming schizo. and if ap gov has ever taught me anything is to turn around in class bcuz u never know when ur going to find someone who will obssess over mlp with you and stay up late just to doomscroll on facetime. I love u from like the bottom of my heart. I hope we stay in touch and dont hv a giant fight before we get to go iceskating and open mlp cards tgt
+      </p>
+    </div>
+
+    <div class="welcome-card" style="margin-top:35px">
+      <h2 style="font-size:18px">Made with ♡</h2>
+      <p>Ur own little social media universe maybe it will lower ur insta screen time.</p>
+    </div>
+
+  </aside>
+
+</div>
+
+<!-- UPLOAD WINDOW -->
+
+<div class="modal" id="uploadModal">
+  <div class="modal-content">
+
+    <h2>Create a post ♡</h2>
+    <p>Share a new memory with your people.</p>
+
+    <input id="username" placeholder="Your username">
+
+    <textarea id="caption" placeholder="Write a caption..."></textarea>
+
+    <input type="file" id="videoFile" accept="video/*" multiple>
+
+    <div class="modal-buttons">
+      <button class="cancel" onclick="closeUpload()">Cancel</button>
+      <button class="post-button" onclick="uploadVideos()">Share</button>
+    </div>
+
+  </div>
+</div>
+
+
+<script>
+const SUPABASE_URL = "https://lfccukiwjhtqvevamryz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yqqZRM7NebSS1MfN9FrtXw_NZabckwD";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const feed = document.getElementById("feed");
+const modal = document.getElementById("uploadModal");
+
+let currentUser = null;
+let observer = null;
+
+// Account that can only watch videos
+const VIEW_ONLY_USER_ID = "f08f0c37-f322-493c-8fd9-0dc158998265";
+
+function isViewer() {
+  return currentUser?.id === VIEW_ONLY_USER_ID;
+}
+
+// LOGIN
+
+async function login() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("authMessage");
+
+  message.textContent = "Logging in...";
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  currentUser = data.user;
+  await showApp();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  location.reload();
+}
+
+function updateUploadVisibility() {
+  const hideUploads = isViewer();
+
+  document.querySelectorAll('[onclick="openUpload()"]').forEach(button => {
+    button.style.display = hideUploads ? "none" : "";
+  });
+}
+
+async function showApp() {
+  document.getElementById("authScreen").style.display = "none";
+  updateUploadVisibility();
+  await loadVideos();
+  updateUploadVisibility();
+}
+
+// CHECK LOGIN STATUS
+
+async function initialize() {
+  const { data } = await db.auth.getSession();
+
+  if (data.session) {
+    currentUser = data.session.user;
+    await showApp();
+  }
+}
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    document.getElementById("authScreen").style.display = "flex";
+  }
+});
+
+// UPLOAD WINDOW
+
+function openUpload() {
+  if (isViewer()) {
+    alert("This account can only watch videos.");
+    return;
+  }
+
+  modal.style.display = "flex";
+}
+
+function closeUpload() {
+  modal.style.display = "none";
+}
+
+// UPLOAD VIDEOS TO SUPABASE
+
+async function uploadVideos() {
+  if (isViewer()) {
+    alert("This account does not have permission to upload videos.");
+    return;
+  }
+
+  if (!currentUser) {
+    alert("Please log in first.");
+    return;
+  }
+
+  const username =
+    document.getElementById("username").value.trim() || "friend";
+
+  const caption =
+    document.getElementById("caption").value.trim();
+
+  const files =
+    Array.from(document.getElementById("videoFile").files);
+
+  if (!files.length) {
+    alert("Choose at least one video!");
+    return;
+  }
+
+  if (files.some(file => !file.type.startsWith("video/"))) {
+    alert("Please select video files only.");
+    return;
+  }
+
+  if (files.some(file => file.size > 50 * 1024 * 1024)) {
+    alert("Each video must be under 50 MB.");
+    return;
+  }
+
+  const button = document.querySelector(".post-button");
+  button.disabled = true;
+  button.textContent = "Uploading...";
+
+  try {
+    for (const file of files) {
+      const extension = file.name.split(".").pop().toLowerCase();
+
+      const path =
+        `${currentUser.id}/${crypto.randomUUID()}.${extension}`;
+
+      const { error: uploadError } = await db.storage
+        .from("videos")
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: postError } = await db
+        .from("posts")
+        .insert({
+          user_id: currentUser.id,
+          username: username,
+          caption: caption,
+          storage_path: path
+        });
+
+      if (postError) {
+        await db.storage.from("videos").remove([path]);
+        throw postError;
+      }
+    }
+
+    document.getElementById("username").value = "";
+    document.getElementById("caption").value = "";
+    document.getElementById("videoFile").value = "";
+
+    closeUpload();
+
+    await loadVideos();
+
+    feed.scrollTo({ top: 0, behavior: "smooth" });
+
+    alert("Your videos have been uploaded! ♡");
+
+  } catch (error) {
+    alert("Upload failed: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Share";
+  }
+}
+
+// LOAD SAVED VIDEOS
+
+async function loadVideos() {
+  feed.innerHTML = "<div class='empty'>Loading your memories... ♡</div>";
+
+  const { data: posts, error } = await db
+    .from("posts")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    feed.innerHTML = "<div class='empty'>Couldn't load videos: " +
+      error.message + "</div>";
+    return;
+  }
+
+  feed.innerHTML = "";
+
+  if (!posts || posts.length === 0) {
+    feed.innerHTML = `
+      <div class="empty">
+        <div class="big-heart">♡</div>
+        <h2>Your little corner of the internet.</h2>
+        <p>Just us, our memories, and videos<br>
+        nobody else needs to understand.</p>
+        <button class="upload-btn" onclick="openUpload()">
+          + Add your first video
+        </button>
+      </div>`;
+    updateUploadVisibility();
+    return;
+  }
+
+  const postIds = posts.map(post => post.id);
+
+  const { data: allLikes, error: likesError } = await db
+    .from("likes")
+    .select("post_id, user_id")
+    .in("post_id", postIds);
+
+  if (likesError) {
+    feed.innerHTML = "<div class='empty'>Couldn't load likes: " +
+      likesError.message + "</div>";
+    return;
+  }
+
+  const { data: allComments, error: commentsError } = await db
+    .from("comments")
+    .select("post_id")
+    .in("post_id", postIds);
+
+  if (commentsError) {
+    feed.innerHTML = "<div class='empty'>Couldn't load comments: " +
+      commentsError.message + "</div>";
+    return;
+  }
+
+  for (const postData of posts) {
+    const { data, error } = await db.storage
+      .from("videos")
+      .createSignedUrl(postData.storage_path, 3600);
+
+    if (error) {
+      console.error(error);
+      continue;
+    }
+
+    const postLikes = allLikes.filter(
+      like => like.post_id === postData.id
+    );
+
+    const postCommentCount = allComments.filter(
+      comment => comment.post_id === postData.id
+    ).length;
+
+    const userLiked = postLikes.some(
+      like => like.user_id === currentUser.id
+    );
+
+    createPost(
+      postData,
+      data.signedUrl,
+      postLikes.length,
+      userLiked,
+      postCommentCount
+    );
+  }
+}
+
+
+// CREATE VIDEO POST
+
+function createPost(postData, url, initialLikes, initialLiked, initialComments) {
+  const username = postData.username || "friend";
+
+  const post = document.createElement("article");
+  post.className = "post";
+
+  const card = document.createElement("div");
+  card.className = "video-card";
+
+  const video = document.createElement("video");
+  video.src = url;
+  video.loop = true;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+
+  const overlay = document.createElement("div");
+  overlay.className = "video-overlay";
+
+  const creator = document.createElement("div");
+  creator.className = "creator";
+
+  const creatorName = document.createElement("div");
+  creatorName.className = "creator-name";
+  creatorName.textContent = "@" + username;
+
+  const captionText = document.createElement("p");
+  captionText.className = "caption";
+  captionText.textContent = postData.caption || "";
+
+  const music = document.createElement("div");
+  music.className = "music";
+  music.textContent = "♫ Original audio";
+
+  creator.append(creatorName, captionText, music);
+
+  const actions = document.createElement("div");
+  actions.className = "video-actions";
+
+  const avatar = document.createElement("div");
+  avatar.className = "creator-avatar";
+  avatar.textContent = username.charAt(0).toUpperCase();
+
+  // LIKE BUTTON
+
+  let liked = initialLiked;
+  let likes = initialLikes;
+
+  const like = document.createElement("button");
+  like.className = "action";
+
+  const likeIcon = document.createElement("span");
+  likeIcon.className = "action-icon";
+
+  const likeCount = document.createElement("span");
+
+  like.append(likeIcon, likeCount);
+
+  function updateLikeButton() {
+    likeIcon.textContent = liked ? "♥" : "♡";
+    likeCount.textContent = likes;
+    like.classList.toggle("liked", liked);
+  }
+
+  updateLikeButton();
+
+  like.onclick = async () => {
+    if (like.disabled) return;
+
+    like.disabled = true;
+
+    try {
+      if (liked) {
+        const { error } = await db
+          .from("likes")
+          .delete()
+          .eq("post_id", postData.id)
+          .eq("user_id", currentUser.id);
+
+        if (error) throw error;
+
+        liked = false;
+        likes--;
+      } else {
+        const { error } = await db
+          .from("likes")
+          .insert({
+            post_id: postData.id,
+            user_id: currentUser.id
+          });
+
+        if (error) throw error;
+
+        liked = true;
+        likes++;
+      }
+
+      updateLikeButton();
+
+    } catch (error) {
+      alert("Couldn't update like: " + error.message);
+    } finally {
+      like.disabled = false;
+    }
+  };
+
+
+  // COMMENT BUTTON
+
+  const comment = document.createElement("button");
+  comment.className = "action";
+
+  const commentIcon = document.createElement("span");
+  commentIcon.className = "action-icon";
+  commentIcon.textContent = "◯";
+
+  const commentCount = document.createElement("span");
+  commentCount.textContent = initialComments;
+
+  comment.append(commentIcon, commentCount);
+
+  comment.onclick = () => {
+    openComments(postData, commentCount);
+  };
+
+
+  // SHARE BUTTON
+
+  const share = document.createElement("button");
+  share.className = "action";
+  share.innerHTML =
+    '<span class="action-icon">↗</span><span>Share</span>';
+
+  share.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      alert("Website link copied!");
+    } catch {
+      alert("Copy the website link from your browser.");
+    }
+  };
+
+
+  // SOUND BUTTON
+
+  const sound = document.createElement("button");
+  sound.className = "action";
+  sound.innerHTML =
+    '<span class="action-icon">♪</span><span>Sound off</span>';
+
+  sound.onclick = () => {
+    video.muted = !video.muted;
+
+    sound.querySelector(".action-icon").textContent =
+      video.muted ? "♪" : "♫";
+
+    sound.lastElementChild.textContent =
+      video.muted ? "Sound off" : "Sound on";
+  };
+
+  video.onclick = () => {
+    if (video.paused) video.play();
+    else video.pause();
+  };
+
+  actions.append(avatar, like, comment, share, sound);
+
+  // DELETE BUTTON: only show it for the owner of this post.
+  if (currentUser && postData.user_id === currentUser.id && !isViewer()) {
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "action";
+    deleteButton.innerHTML =
+      '<span class="action-icon">🗑</span><span>Delete</span>';
+    deleteButton.title = "Delete this video";
+
+    deleteButton.onclick = async () => {
+      await deletePost(postData, post, deleteButton);
+    };
+
+    actions.append(deleteButton);
+  }
+
+  card.append(video, overlay, creator, actions);
+  post.append(card);
+  feed.append(post);
+
+  observeVideo(video);
+}
+
+
+// DELETE A POST AND ITS VIDEO FILE
+
+async function deletePost(postData, postElement, button) {
+  if (!currentUser || postData.user_id !== currentUser.id || isViewer()) {
+    alert("You can only delete videos that you uploaded.");
+    return;
+  }
+
+  const confirmed = confirm(
+    "Are you sure you want to permanently delete this video? This cannot be undone."
+  );
+
+  if (!confirmed) return;
+
+  button.disabled = true;
+  button.lastElementChild.textContent = "Deleting...";
+
+  try {
+    // Delete the database post first.
+    const { data: deletedPost, error: postError } = await db
+      .from("posts")
+      .delete()
+      .eq("id", postData.id)
+      .eq("user_id", currentUser.id)
+      .select("id");
+
+    if (postError) throw postError;
+
+    if (!deletedPost || deletedPost.length === 0) {
+      throw new Error("The post was not deleted. Check your Supabase delete policy.");
+    }
+
+    // Then remove the actual video from Storage.
+    const { error: storageError } = await db.storage
+      .from("videos")
+      .remove([postData.storage_path]);
+
+    if (storageError) {
+      alert("The post was deleted, but its video file could not be removed: " + storageError.message);
+    } else {
+      alert("Video deleted successfully.");
+    }
+
+    postElement.remove();
+
+    if (!feed.querySelector(".post")) {
+      feed.innerHTML = `
+        <div class="empty">
+          <div class="big-heart">♡</div>
+          <h2>Your little corner of the internet.</h2>
+          <p>Just us, our memories, and videos<br>
+          nobody else needs to understand.</p>
+          <button class="upload-btn" onclick="openUpload()">
+            + Add your first video
+          </button>
+        </div>`;
+      updateUploadVisibility();
+    }
+
+  } catch (error) {
+    alert("Couldn't delete this video: " + error.message);
+    button.disabled = false;
+    button.lastElementChild.textContent = "Delete";
+  }
+}
+
+
+// OPEN AND DISPLAY COMMENTS
+
+async function openComments(postData, commentCountElement) {
+  const overlay = document.createElement("div");
+
+  Object.assign(overlay.style, {
+    position: "fixed",
+    inset: "0",
+    background: "rgba(0,0,0,0.8)",
+    zIndex: "200",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "18px"
+  });
+
+  const panel = document.createElement("div");
+
+  Object.assign(panel.style, {
+    background: "#191919",
+    border: "1px solid #383838",
+    borderRadius: "16px",
+    padding: "22px",
+    width: "100%",
+    maxWidth: "420px",
+    maxHeight: "75vh",
+    display: "flex",
+    flexDirection: "column",
+    color: "white"
+  });
+
+  const heading = document.createElement("h2");
+  heading.textContent = "Comments ♡";
+  heading.style.marginBottom = "15px";
+  heading.style.fontFamily = "Georgia, serif";
+
+  const close = document.createElement("button");
+  close.textContent = "✕";
+
+  Object.assign(close.style, {
+    position: "absolute",
+    marginLeft: "350px",
+    background: "none",
+    border: "none",
+    color: "white",
+    fontSize: "18px",
+    cursor: "pointer"
+  });
+
+  const list = document.createElement("div");
+
+  Object.assign(list.style, {
+    overflowY: "auto",
+    flex: "1",
+    minHeight: "100px",
+    marginBottom: "15px"
+  });
+
+  const form = document.createElement("form");
+
+  Object.assign(form.style, {
+    display: "flex",
+    gap: "8px"
+  });
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.placeholder = "Write a comment...";
+  input.maxLength = 500;
+  input.required = true;
+
+  Object.assign(input.style, {
+    flex: "1",
+    minWidth: "0",
+    padding: "12px",
+    background: "#292929",
+    border: "1px solid #444",
+    borderRadius: "8px",
+    color: "white"
+  });
+
+  const send = document.createElement("button");
+  send.type = "submit";
+  send.textContent = "Send";
+
+  Object.assign(send.style, {
+    padding: "12px 15px",
+    background: "linear-gradient(120deg,#f34e9b,#9b59e9)",
+    color: "white",
+    border: "none",
+    borderRadius: "8px",
+    fontWeight: "bold",
+    cursor: "pointer"
+  });
+
+  form.append(input, send);
+  panel.append(heading, close, list, form);
+  overlay.append(panel);
+  document.body.append(overlay);
+
+  function closeComments() {
+    overlay.remove();
+  }
+
+  close.onclick = closeComments;
+
+  overlay.onclick = event => {
+    if (event.target === overlay) closeComments();
+  };
+
+  function displayComment(item) {
+    const row = document.createElement("div");
+
+    Object.assign(row.style, {
+      padding: "12px 0",
+      borderBottom: "1px solid #333",
+      overflowWrap: "anywhere"
+    });
+
+    const name = document.createElement("strong");
+    name.textContent = item.username || "friend";
+    name.style.color = "#ff8fba";
+
+    const content = document.createElement("p");
+    content.textContent = item.content;
+    content.style.marginTop = "5px";
+    content.style.fontSize = "14px";
+    content.style.lineHeight = "1.5";
+
+    row.append(name, content);
+    list.append(row);
+  }
+
+  list.textContent = "Loading comments...";
+
+  const { data: comments, error } = await db
+    .from("comments")
+    .select("*")
+    .eq("post_id", postData.id)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    list.textContent = "Couldn't load comments: " + error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+
+  if (!comments || comments.length === 0) {
+    list.textContent = "No comments yet. Be the first! ♡";
+  } else {
+    comments.forEach(displayComment);
+  }
+
+  commentCountElement.textContent = comments.length;
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+
+    const content = input.value.trim();
+    if (!content) return;
+
+    send.disabled = true;
+    send.textContent = "Sending...";
+
+    try {
+      const displayName =
+        currentUser.user_metadata?.username || "friend";
+
+      const { data: newComment, error } = await db
+        .from("comments")
+        .insert({
+          post_id: postData.id,
+          user_id: currentUser.id,
+          username: displayName,
+          content: content
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      if (list.textContent === "No comments yet. Be the first! ♡") {
+        list.innerHTML = "";
+      }
+
+      displayComment(newComment);
+
+      commentCountElement.textContent =
+        Number(commentCountElement.textContent) + 1;
+
+      input.value = "";
+      list.scrollTop = list.scrollHeight;
+
+    } catch (error) {
+      alert("Couldn't send comment: " + error.message);
+    } finally {
+      send.disabled = false;
+      send.textContent = "Send";
+    }
+  };
+}
+
+
+// AUTOMATIC VIDEO PLAYBACK
+
+function observeVideo(video) {
+  if (!observer) {
+    observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const v = entry.target;
+
+        if (entry.isIntersecting) {
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.6 });
+  }
+
+  observer.observe(video);
+}
+
+
+// CLOSE UPLOAD WINDOW
+
+modal.addEventListener("click", event => {
+  if (event.target === modal) closeUpload();
+});
+
+
+// START
+
+initialize();
+</script>
+
+</body>
+</html>
